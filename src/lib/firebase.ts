@@ -1,45 +1,43 @@
 import { initializeApp } from 'firebase/app';
-// Importez tous les SDKs dont vous avez besoin, ici Auth et Firestore
+// Importez les SDKs dont vous avez besoin : Auth et Firestore.
 import { getAuth, signInWithCustomToken, signInAnonymously } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 
-// --- Global variables provided by the environment (MANDATORY) ---
-// Ces variables sont lues par le système pour obtenir la configuration et le token d'authentification
+// --- Variables globales fournies par l'environnement (OBLIGATOIRE) ---
+// La configuration réelle est injectée dans __firebase_config au lieu d'être codée en dur.
 declare const __firebase_config: string;
 declare const __initial_auth_token: string | undefined;
 
-// Parse the configuration from the global string
-// C'est ici que votre configuration est chargée
+// Charger la configuration à partir de la variable globale
 const firebaseConfig = JSON.parse(
   typeof __firebase_config !== 'undefined'
     ? __firebase_config
-    : '{}' // Fallback to empty object if not defined
+    : '{}'
 );
 
-// Initialize Firebase App
+// Initialiser l'application Firebase
 export const app = initializeApp(firebaseConfig);
 
-// Initialize Firebase services
+// Initialiser les services Firebase
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 
 /**
- * Initializes the Firebase authentication state by attempting to sign in
- * with the provided custom token or falling back to anonymous sign-in.
+ * Initialise l'état d'authentification Firebase en essayant de se connecter
+ * avec le jeton personnalisé fourni ou en se rabattant sur la connexion anonyme.
  */
 export async function initializeAuth() {
   try {
     if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-      // Use the custom token provided by the environment for authentication
+      // Utiliser le jeton personnalisé fourni par l'environnement
       await signInWithCustomToken(auth, __initial_auth_token);
       console.log("Firebase Auth initialized with custom token.");
     } else {
-      // Fallback to anonymous sign-in if no custom token is available
+      // Se rabattre sur la connexion anonyme si aucun jeton n'est disponible
       await signInAnonymously(auth);
       console.log("Firebase Auth initialized anonymously.");
     }
   } catch (error) {
     console.error("Error during Firebase Auth initialization:", error);
-    // You might want to handle this error in a more user-friendly way
   }
 }
